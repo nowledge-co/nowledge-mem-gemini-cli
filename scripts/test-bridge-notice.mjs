@@ -30,3 +30,9 @@ printf '%s' '{"notices":[{"hint":"Synthetic pending mail","args":["--agent-conte
   writeFileSync(cli, '#!/bin/sh\nexit 2\n', {mode:0o700});
   assert.equal(run({hook_event_name:'BeforeAgent',session_id:session}).hookSpecificOutput, undefined);
 });
+
+const configuredHooks = JSON.parse(readFileSync(new URL('../hooks/hooks.json', import.meta.url), 'utf8')).hooks;
+for (const event of ['SessionStart', 'SessionEnd', 'BeforeAgent']) {
+  const bridge = configuredHooks[event].flatMap(group => group.hooks).find(hook => hook.name.startsWith('bridge-'));
+  assert.equal(bridge.timeout, 5000);
+}
