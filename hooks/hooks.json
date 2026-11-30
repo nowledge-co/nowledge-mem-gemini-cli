@@ -19,7 +19,7 @@
             "type": "command",
             "command": "node \"${extensionPath}${/}hooks${/}bridge-notice.mjs\"",
             "description": "Use actual session correlation for local Bridge notices.",
-            "timeout": 2000
+            "timeout": 5000
           }
         ]
       }
@@ -43,7 +43,7 @@
             "type": "command",
             "command": "node \"${extensionPath}${/}hooks${/}bridge-notice.mjs\"",
             "description": "Use actual session correlation for local Bridge notices.",
-            "timeout": 2000
+            "timeout": 5000
           }
         ]
       }
@@ -69,7 +69,7 @@
             "type": "command",
             "command": "node \"${extensionPath}${/}hooks${/}bridge-notice.mjs\"",
             "description": "Use actual session correlation for local Bridge notices.",
-            "timeout": 2000
+            "timeout": 5000
           }
         ]
       }
