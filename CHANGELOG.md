@@ -1,8 +1,9 @@
 # Changelog
 
-## [0.1.12] - Unreleased
+## 0.1.12 - 2026-12-10
 
-- Allow extra time for local Bridge arrival hooks under host load.
+- Enable the Bridge `SessionStart` inbox check by default whenever `NMEM_AGENT_CONTEXT` is configured (set `NMEM_BRIDGE_INBOX_ON_START=0` to opt out; stays quiet when `NMEM_AGENT_CONTEXT` is unset) (#10).
+- Allow extra time for local Bridge arrival hooks under host load (#9).
 
 ## 0.1.11 - 2026-11-26
 
