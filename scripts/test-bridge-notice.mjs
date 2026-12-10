@@ -36,3 +36,30 @@ for (const event of ['SessionStart', 'SessionEnd', 'BeforeAgent']) {
   const bridge = configuredHooks[event].flatMap(group => group.hooks).find(hook => hook.name.startsWith('bridge-'));
   assert.equal(bridge.timeout, 5000);
 }
+
+import { bridgeStartupHint } from '../hooks/agent-bridge-startup.mjs';
+
+test('Bridge startup check is enabled by default with NMEM_AGENT_CONTEXT and respects opt-out', () => {
+  assert.match(bridgeStartupHint({ NMEM_AGENT_CONTEXT: 'approved-role' }), /--resolved-space-id/);
+  assert.match(bridgeStartupHint({ NMEM_BRIDGE_INBOX_ON_START: '', NMEM_AGENT_CONTEXT: 'approved-role' }), /--resolved-space-id/);
+  assert.match(bridgeStartupHint({ NMEM_BRIDGE_INBOX_ON_START: '1', NMEM_AGENT_CONTEXT: 'approved-role' }), /--resolved-space-id/);
+  for (const disabled of ['0', 'false', 'FALSE', 'no', 'off']) {
+    assert.equal(bridgeStartupHint({ NMEM_BRIDGE_INBOX_ON_START: disabled, NMEM_AGENT_CONTEXT: 'approved-role' }), '');
+  }
+  assert.equal(bridgeStartupHint({ NMEM_AGENT_CONTEXT: '   ' }), '');
+  assert.equal(bridgeStartupHint({}), '');
+
+  const runStart = envOverrides => {
+    const env = { ...process.env, ...envOverrides };
+    if (envOverrides.NMEM_BRIDGE_INBOX_ON_START === undefined) delete env.NMEM_BRIDGE_INBOX_ON_START;
+    const result = spawnSync(process.execPath, [hook.pathname], {
+      input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: 'session-123' }),
+      encoding: 'utf8',
+      env,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  assert.match(runStart({ NMEM_BRIDGE_INBOX_ON_START: undefined, NMEM_AGENT_CONTEXT: 'approved-role' }).hookSpecificOutput.additionalContext, /"session_id":"session-123"/);
+  assert.equal(runStart({ NMEM_BRIDGE_INBOX_ON_START: '0', NMEM_AGENT_CONTEXT: 'approved-role' }).hookSpecificOutput, undefined);
+});

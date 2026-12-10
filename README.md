@@ -195,7 +195,7 @@ That keeps your custom behavior stable while letting the extension keep updating
 
 ## Bridge mailbox
 
-Set `NMEM_BRIDGE_INBOX_ON_START=1` and an approved `NMEM_AGENT_CONTEXT` before launch. The `SessionStart` hook asks the agent to check one exact-Space inbox page through the configured Cloud `nmem bridge` connection.
+Set an approved `NMEM_AGENT_CONTEXT` before launch (enabled by default; set `NMEM_BRIDGE_INBOX_ON_START=0` to disable). The `SessionStart` hook asks the agent to check one exact-Space inbox page through the configured Cloud `nmem bridge` connection.
 
 ## Explicit Bridge mailbox notices
 
