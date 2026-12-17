@@ -199,5 +199,7 @@ Set an approved `NMEM_AGENT_CONTEXT` before launch (enabled by default; set `NME
 
 ## Explicit Bridge mailbox notices
 
+During approved collaboration, check one inbox page at task start or resume, handoff and before completion, even without a notice. Connecting MCP does not subscribe the session. A notice alone cannot confirm receipt or completion.
+
 With an explicitly subscribed actual host session, the active-turn hook consumes fresh local observer hints. It does not fetch or acknowledge mail, poll, wake an idle host, create an identity, or enable native-session/precise-reply routing. Startup inbox opt-in alone does not authorize this ongoing subscription. The adapter requires a CLI with `bridge notices check` and quietly retains the startup-only flow with older CLIs.
 Gemini `SessionEnd` releases the actual session subscription; compaction does not.
