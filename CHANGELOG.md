@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13 - Unreleased
+
+- Explain when to check the approved role inbox without a notice and how to recover an uncertain reply in Gemini.
+
 ## [0.1.12] - Unreleased
 
 - Allow extra time for local Bridge arrival hooks under host load.

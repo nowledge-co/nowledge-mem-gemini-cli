@@ -63,3 +63,12 @@ test('Bridge startup check is enabled by default with NMEM_AGENT_CONTEXT and res
   assert.match(runStart({ NMEM_BRIDGE_INBOX_ON_START: undefined, NMEM_AGENT_CONTEXT: 'approved-role' }).hookSpecificOutput.additionalContext, /"session_id":"session-123"/);
   assert.equal(runStart({ NMEM_BRIDGE_INBOX_ON_START: '0', NMEM_AGENT_CONTEXT: 'approved-role' }).hookSpecificOutput, undefined);
 });
+
+test('the configured context preserves role mailbox delivery boundaries', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../gemini-extension.json', import.meta.url), 'utf8'));
+  const guide = readFileSync(new URL('../' + manifest.contextFileName, import.meta.url), 'utf8');
+  assert.match(guide, /one inbox page.*before completion, even without a notice/);
+  assert.match(guide, /opening records a read/);
+  assert.match(guide, /explicit request/);
+  assert.match(guide, /inspect the original operation/);
+});
