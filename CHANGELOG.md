@@ -3,10 +3,8 @@
 ## 0.1.13 - Unreleased
 
 - Explain when to check the approved role inbox without a notice and how to recover an uncertain reply in Gemini.
-
-## [0.1.12] - Unreleased
-
-- Allow extra time for local Bridge arrival hooks under host load.
+- With an approved `NMEM_AGENT_CONTEXT`, Gemini now prompts the agent to check one Bridge inbox page at `SessionStart` by default. Set `NMEM_BRIDGE_INBOX_ON_START=0` to opt out. Without a Context, startup stays quiet. Ongoing notices still require a separate subscription (#10).
+- Allow extra time for local Bridge arrival hooks under host load (#9).
 
 ## 0.1.11 - 2026-11-26
 
