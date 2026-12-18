@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.1.12 - 2026-12-10
+## 0.1.13 - Unreleased
 
-- Enable the Bridge `SessionStart` inbox check by default whenever `NMEM_AGENT_CONTEXT` is configured (set `NMEM_BRIDGE_INBOX_ON_START=0` to opt out; stays quiet when `NMEM_AGENT_CONTEXT` is unset) (#10).
+- Explain when to check the approved role inbox without a notice and how to recover an uncertain reply in Gemini.
+- With an approved `NMEM_AGENT_CONTEXT`, Gemini now prompts the agent to check one Bridge inbox page at `SessionStart` by default. Set `NMEM_BRIDGE_INBOX_ON_START=0` to opt out. Without a Context, startup stays quiet. Ongoing notices still require a separate subscription (#10).
 - Allow extra time for local Bridge arrival hooks under host load (#9).
 
 ## 0.1.11 - 2026-11-26
