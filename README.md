@@ -195,7 +195,9 @@ That keeps your custom behavior stable while letting the extension keep updating
 
 ## Bridge mailbox
 
-Set an approved `NMEM_AGENT_CONTEXT` before launch (enabled by default; set `NMEM_BRIDGE_INBOX_ON_START=0` to disable). The `SessionStart` hook asks the agent to check one exact-Space inbox page through the configured Cloud `nmem bridge` connection.
+For Cloud sessions, `SessionStart` automatically runs bounded (`3.0s`) native session preparation (`bridge session --host=gemini-cli --session-id=<session_id> prepare --cloud-only`) without requiring `NMEM_AGENT_CONTEXT` (opt out with `NMEM_BRIDGE_SESSION_MAILBOX=0`). Local backends (`skipped_local_backend`), missing CLIs, and Cloud accounts where Bridge is disabled (`feature_disabled` without an explicit Context) stay silent.
+
+For an explicit role-mailbox startup check, set an approved `NMEM_AGENT_CONTEXT` before launch (enabled by default; set `NMEM_BRIDGE_INBOX_ON_START=0` to disable). The `SessionStart` hook asks the agent to check one exact-Space inbox page through the configured Cloud `nmem bridge` connection.
 
 ## Explicit Bridge mailbox notices
 
