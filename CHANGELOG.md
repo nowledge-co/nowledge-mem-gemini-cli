@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.1.13 - Unreleased
+## 0.1.14 - 2026-12-21
+
+- Automatically prepare Cloud Bridge sessions on `SessionStart` via bounded single-shot `bridge session --host=gemini-cli --session-id=<session_id> prepare --cloud-only` without requiring `NMEM_AGENT_CONTEXT` (`NMEM_BRIDGE_SESSION_MAILBOX=0` opts out). Stay silent on Local backends, offline unverified probes, missing/older CLIs, and Cloud accounts where Bridge is disabled (`feature_disabled`) (#13).
+
+## 0.1.13 - 2026-12-19
 
 - Explain when to check the approved role inbox without a notice and how to recover an uncertain reply in Gemini.
 - With an approved `NMEM_AGENT_CONTEXT`, Gemini now prompts the agent to check one Bridge inbox page at `SessionStart` by default. Set `NMEM_BRIDGE_INBOX_ON_START=0` to opt out. Without a Context, startup stays quiet. Ongoing notices still require a separate subscription (#10).
