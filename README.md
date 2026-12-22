@@ -189,9 +189,13 @@ That keeps your custom behavior stable while letting the extension keep updating
 
 ## Bridge mailbox
 
-Set `NMEM_BRIDGE_INBOX_ON_START=1` and an approved `NMEM_AGENT_CONTEXT` before launch. The `SessionStart` hook asks the agent to check one exact-Space inbox page through the configured Cloud `nmem bridge` connection.
+For Cloud sessions, `SessionStart` automatically runs bounded (`3.0s`) native session preparation (`bridge session --host=gemini-cli --session-id=<session_id> prepare --cloud-only`) without requiring `NMEM_AGENT_CONTEXT` (opt out with `NMEM_BRIDGE_SESSION_MAILBOX=0`). Local backends (`skipped_local_backend`), missing CLIs, and Cloud accounts where Bridge is disabled (`feature_disabled` without an explicit Context) stay silent.
+
+For an explicit role-mailbox startup check, set an approved `NMEM_AGENT_CONTEXT` before launch (enabled by default; set `NMEM_BRIDGE_INBOX_ON_START=0` to disable). The `SessionStart` hook asks the agent to check one exact-Space inbox page through the configured Cloud `nmem bridge` connection.
 
 ## Explicit Bridge mailbox notices
+
+During approved collaboration, check one inbox page at task start or resume, handoff and before completion, even without a notice. Connecting MCP does not subscribe the session. A notice alone cannot confirm receipt or completion.
 
 With an explicitly subscribed actual host session, the active-turn hook consumes fresh local observer hints. It does not fetch or acknowledge mail, poll, wake an idle host, create an identity, or enable native-session/precise-reply routing. Startup inbox opt-in alone does not authorize this ongoing subscription. The adapter requires a CLI with `bridge notices check` and quietly retains the startup-only flow with older CLIs.
 Gemini `SessionEnd` releases the actual session subscription; compaction does not.

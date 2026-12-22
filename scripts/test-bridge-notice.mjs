@@ -36,3 +36,72 @@ for (const event of ['SessionStart', 'SessionEnd', 'BeforeAgent']) {
   const bridge = configuredHooks[event].flatMap(group => group.hooks).find(hook => hook.name.startsWith('bridge-'));
   assert.equal(bridge.timeout, 5000);
 }
+
+import { bridgeStartupHint } from '../hooks/agent-bridge-startup.mjs';
+
+test('Bridge startup check is enabled by default with NMEM_AGENT_CONTEXT and respects opt-out', () => {
+  assert.match(bridgeStartupHint({ NMEM_AGENT_CONTEXT: 'approved-role' }), /--resolved-space-id/);
+  assert.match(bridgeStartupHint({ NMEM_BRIDGE_INBOX_ON_START: '', NMEM_AGENT_CONTEXT: 'approved-role' }), /--resolved-space-id/);
+  assert.match(bridgeStartupHint({ NMEM_BRIDGE_INBOX_ON_START: '1', NMEM_AGENT_CONTEXT: 'approved-role' }), /--resolved-space-id/);
+  for (const disabled of ['0', 'false', 'FALSE', 'no', 'off']) {
+    assert.equal(bridgeStartupHint({ NMEM_BRIDGE_INBOX_ON_START: disabled, NMEM_AGENT_CONTEXT: 'approved-role' }), '');
+  }
+  assert.equal(bridgeStartupHint({ NMEM_AGENT_CONTEXT: '   ' }), '');
+  assert.equal(bridgeStartupHint({}), '');
+
+  const runStart = envOverrides => {
+    const env = { ...process.env, ...envOverrides };
+    if (envOverrides.NMEM_BRIDGE_INBOX_ON_START === undefined) delete env.NMEM_BRIDGE_INBOX_ON_START;
+    const result = spawnSync(process.execPath, [hook.pathname], {
+      input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: 'session-123' }),
+      encoding: 'utf8',
+      env,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  assert.match(runStart({ NMEM_BRIDGE_INBOX_ON_START: undefined, NMEM_AGENT_CONTEXT: 'approved-role' }).hookSpecificOutput.additionalContext, /"session_id":"session-123"/);
+  assert.equal(runStart({ NMEM_BRIDGE_INBOX_ON_START: '0', NMEM_AGENT_CONTEXT: 'approved-role' }).hookSpecificOutput, undefined);
+});
+
+test('the configured context preserves role mailbox delivery boundaries', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../gemini-extension.json', import.meta.url), 'utf8'));
+  const guide = readFileSync(new URL('../' + manifest.contextFileName, import.meta.url), 'utf8');
+  assert.match(guide, /one inbox page.*before completion, even without a notice/);
+  assert.match(guide, /opening records a read/);
+  assert.match(guide, /explicit request/);
+  assert.match(guide, /inspect the original operation/);
+});
+
+test('SessionStart auto-prepares Cloud Bridge session without NMEM_AGENT_CONTEXT and stays silent on feature_disabled/local', { skip: process.platform === 'win32' }, t => {
+  const dir = mkdtempSync(join(tmpdir(), 'bridge-auto-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const cli = join(dir, 'nmem');
+  writeFileSync(cli, `#!/bin/sh
+if [ "$BRIDGE_FAKE_MODE" = "local" ]; then
+  printf '{"schema_version":1,"backend":"local","state":"skipped_local_backend","delivery_ready":null}'
+  exit 0
+fi
+if [ "$BRIDGE_FAKE_MODE" = "disabled" ]; then
+  printf '{"error_code":"feature_disabled","http_status":403}'
+  exit 1
+fi
+printf '{"schema_version":1,"state":"prepared","host":"gemini-cli","native_session_id":"gem-auto-1","context":"bridge-gem-1","selection":{"scope":{"store_id":"s1","store_incarnation":"i1","workspace_id":null,"space_id":"dev-team"},"address":{"agent_id":"gem-agent","identity_birth":"b1","custodian_id":"c1","attachment_id":"a1","attachment_generation":1}},"resumed":false,"delivery_ready":true,"contact":"nowledgemem://mailbox/019b2334-5678-7123-8123-123456789abc","receiving_capability":{"protocol_version":2,"receive_mode":"auto","recovery_owner":"server"},"registration":{"address":{"schema_version":2,"scope":{"store_id":"s1","store_incarnation":"i1","workspace_id":null,"space_id":"dev-team"},"agent":{"agent_id":"gem-agent","identity_birth":"b1","custodian_id":"c1","attachment_id":"a1","attachment_generation":1},"session_id":"s","registration_id":"r","mailbox_id":"019b2334-5678-7123-8123-123456789abc","binding_generation":1},"state":"active","closed_at":null,"registered_at":1,"observed_at":2,"lease_expires_at":3},"backend":"cloud"}'
+`, { mode: 0o700 });
+  const runStart = (extraEnv = {}) => {
+    const env = { PATH: process.env.PATH, HOME: dir, NMEM_CLI_PATH: cli, ...extraEnv };
+    const res = spawnSync(process.execPath, [hook.pathname], {
+      input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: 'gem-auto-1' }),
+      encoding: 'utf8',
+      env,
+    });
+    assert.equal(res.status, 0, res.stderr);
+    return JSON.parse(res.stdout);
+  };
+  const ready = runStart();
+  assert.match(ready.hookSpecificOutput.additionalContext, /## Nowledge Bridge automatic session/);
+  assert.match(ready.hookSpecificOutput.additionalContext, /nowledgemem:\/\/mailbox\/019b2334-5678-7123-8123-123456789abc/);
+  assert.equal(runStart({ BRIDGE_FAKE_MODE: 'local' }).hookSpecificOutput, undefined);
+  assert.equal(runStart({ BRIDGE_FAKE_MODE: 'disabled' }).hookSpecificOutput, undefined);
+  assert.equal(runStart({ NMEM_BRIDGE_SESSION_MAILBOX: '0' }).hookSpecificOutput, undefined);
+});

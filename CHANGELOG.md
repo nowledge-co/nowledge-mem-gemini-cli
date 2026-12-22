@@ -1,17 +1,18 @@
 # Changelog
 
-## [0.1.13] - Unreleased
+## [0.1.15] - Unreleased
 
 - New sessions use the workspace selected by nmem instead of a fixed localhost address. Requires nmem 0.10.126 or later.
 
-All notable changes to the Nowledge Mem Gemini CLI extension will be documented in this file.
+## 0.1.14 - 2026-12-21
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+- Automatically prepare Cloud Bridge sessions on `SessionStart` via bounded single-shot `bridge session --host=gemini-cli --session-id=<session_id> prepare --cloud-only` without requiring `NMEM_AGENT_CONTEXT` (`NMEM_BRIDGE_SESSION_MAILBOX=0` opts out). Stay silent on Local backends, offline unverified probes, missing/older CLIs, and Cloud accounts where Bridge is disabled (`feature_disabled`) (#13).
 
-## [0.1.12] - Unreleased
+## 0.1.13 - 2026-12-19
 
-- Allow extra time for local Bridge arrival hooks under host load.
+- Explain when to check the approved role inbox without a notice and how to recover an uncertain reply in Gemini.
+- With an approved `NMEM_AGENT_CONTEXT`, Gemini now prompts the agent to check one Bridge inbox page at `SessionStart` by default. Set `NMEM_BRIDGE_INBOX_ON_START=0` to opt out. Without a Context, startup stays quiet. Ongoing notices still require a separate subscription (#10).
+- Allow extra time for local Bridge arrival hooks under host load (#9).
 
 ## 0.1.11 - 2026-11-26
 

@@ -1,6 +1,6 @@
 {
   "name": "nowledge-mem-gemini-cli",
-  "version": "0.1.13",
+  "version": "0.1.15",
   "description": "Gemini CLI extension for Nowledge Mem with startup context, memory commands, and agent skills.",
   "mcpServers": {
     "nowledge-mem": {
